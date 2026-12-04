@@ -1,77 +1,123 @@
-# Should we turn on the AI grader?
+﻿# AI Short-Answer Grader
 
-Professors using Scholera want AI to grade short answers. We have a basic grader. It works, sort of.
+An LLM-powered grading system that evaluates short student answers against a professor-defined rubric using the Google Gemini API.
 
-Your job is to find out how good it really is, make it better, and tell us whether a professor should turn it on.
+The project investigates the reliability of automated grading, improves the original grader, evaluates its agreement with professor scores, and measures latency and token usage.
 
-There's no single right answer. We care more about how you figure things out than about your final number.
+## Project Overview
 
-## What's in here
+- Three introductory Data Structures questions.
+- 60 student answers with professor-assigned reference scores.
+- Scores range from 0 to 4.
+- Rubric-based grading with partial-credit guidance.
+- Structured output parsing and validation.
+- Evaluation of accuracy, latency, and token usage.
 
-- `data/questions.json`: three questions from an intro data structures course
-- `data/rubric.md`: the rubric the professor used. Each answer is scored 0 to 4
-- `data/answers.jsonl`: 60 student answers, each with the professor's score
-- `src/grader.ts`: the grader we have today
-- `src/eval.ts`: grades every answer once and saves the results. That's all it does
-- `tests/`: one small test, so you can see how testing works here
+## Improvements
+
+The grader was improved iteratively:
+
+- **V1:** Full rubric instructions, structured scoring, and robust response parsing.
+- **V2:** Additional instructions for rubric adherence and untrusted student input.
+- **V3:** Question-specific scoring boundaries to improve partial-credit consistency.
+
+Automated tests cover plain-text responses, JSON, Markdown code fences, malformed JSON, and invalid scores.
+
+## Evaluation Results
+
+| Metric              | Original |     V1 |     V2 |
+| ------------------- | -------: | -----: | -----: |
+| Exact agreement     |   48.33% | 76.67% | 76.67% |
+| Within one point    |   88.33% |    95% |    95% |
+| Mean Absolute Error |     0.70 |  0.367 |  0.367 |
+
+V3 was evaluated on the first 30 answers before the Gemini free-tier quota was exhausted.
+
+On the same 30 answers:
+
+| Metric              |     V1 |     V3 |
+| ------------------- | -----: | -----: |
+| Exact agreement     | 63.33% | 80.00% |
+| Within one point    | 90.00% | 90.00% |
+| Mean Absolute Error |  0.633 |  0.467 |
+
+See [REPORT.md](REPORT.md) for the complete evaluation, performance measurements, limitations, and deployment recommendation.
+
+## Tech Stack
+
+- TypeScript
+- Node.js
+- Google Gemini API
+- Vitest
 
 ## Setup
 
-**Start by making your own copy:** click **Use this template** at the top of this page, then clone your copy. Don't fork this repo, and don't push to it.
+Requirements:
 
-You need Node 20 or newer and a Gemini API key. Get one for free from Google AI Studio: https://aistudio.google.com/apikey
+- Node.js 20 or newer
+- Google Gemini API key
+
+Install dependencies:
 
 ```bash
 npm install
-cp .env.example .env    # then add your key and pick a model
-npm test                # runs without a key
-npm run grade -- q1 "a hash function turns the key into an index"
-npm run eval            # grades all 60 answers once
 ```
 
-**Use the Gemini API.** Any Gemini model is fine, and it's almost free. Set the one you want in `.env`.
+Create your environment file:
 
-## What to do
+```bash
+cp .env.example .env
+```
 
-1. **Measure the current grader.** How often does it agree with the professor? Decide what "agree" should mean here and tell us why.
-2. **Find where it goes wrong.** Look at the actual answers it gets wrong. Group the problems into types, and tell us what causes each one.
-3. **Make it better.** Change whatever you think is worth changing. Show the numbers before and after.
-4. **Track cost and speed.** What does one grade cost, and how long does it take?
-5. **Make the call.** Would you let a professor turn this on tomorrow? If not, what would need to be true first? What did you decide not to build?
+Add your Gemini API key and model configuration to `.env`.
 
-Use Claude Code, Cursor, or any other AI tool you like. We expect you to. Just check what it writes.
+## Run the Grader
 
-## Rules
+Example:
 
-- **Plan for about 5 hours of real work.** You have 4 days, so you don't need to do it all in one sitting. If you run out of time, tell us what you'd do next.
-- **Keep `gradeAnswer` in `src/grader.ts` with the same name, inputs, and output.** We'll run your grader on student answers you haven't seen. If it only works well on these 60, we'll see it.
-- **Don't edit the data files.** If you think something in the data is wrong, say so in your report instead.
+```bash
+npm run grade -- q1 "A hash function converts a key into an index for fast lookup."
+```
 
-## What to send us
+## Run Tests
 
-Email all of these to **patelharshil@scholera-inc.com** in one email, with the subject `Applied AI take-home: <your name>`:
+```bash
+npm test
+```
 
-1. **A link to your repo.** Make it public, and keep your commit history; we read it.
-2. **A short `REPORT.md`** in the repo, one page at most. Your numbers, what went wrong, what you changed, and your call. Bullet points are fine.
-3. **A demo video**, described below.
+## Run the Evaluation
 
-## The demo video
+```bash
+npm run eval
+```
 
-**5 minutes at most.** Record your screen and talk over it. No slides, no face needed, no editing. One take is fine.
+The evaluation grades the dataset and records accuracy, latency, token usage, and failures.
 
-We watch this first. If it's good, we open your code.
+Note: The complete evaluation requires available Gemini API quota.
 
-Cover these, in this order:
+## Project Structure
 
-1. **Where it started (30 sec).** How often did the original grader agree with the professor? What did one grade cost, and how long did it take?
-2. **What went wrong (90 sec).** The 3 biggest problems you found. For each one, show a real answer from the data.
-3. **What you changed (60 sec).** What you changed, and the new numbers on answers you didn't tune on.
-4. **Grade one live (45 sec).** Make up a new student answer on the spot, type it in, and run your grader on it.
-5. **One thing your AI tool got wrong (45 sec).** Show the commit or the code. How did you notice?
-6. **Your call (30 sec).** Would you let a professor turn this on tomorrow? Yes or no, and why.
+```text
+scholera-applied-ai/
+├── data/
+│   ├── questions.json
+│   ├── rubric.md
+│   └── answers.jsonl
+├── src/
+│   ├── grader.ts
+│   ├── eval.ts
+│   └── model.ts
+├── tests/
+│   └── grader.test.ts
+├── REPORT.md
+├── README.md
+└── package.json
+```
 
-Upload it anywhere we can watch without signing in, like Loom, unlisted YouTube, or Google Drive with link sharing on, and put the link in your email to patelharshil@scholera-inc.com.
+## Recommendation
 
-## Questions
+The grader should initially operate in shadow mode, with human grading remaining authoritative. Further validation on unseen answers and instructor-reviewed disagreements is necessary before autonomous grading.
 
-If something here is unclear, make a reasonable choice, write it down in your report, and keep going.
+## Author
+
+Developed as part of the Scholera Applied AI Engineer Intern take-home assignment.
